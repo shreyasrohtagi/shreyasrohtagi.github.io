@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stacks, Queues & Linked Lists • DSA</title>
+  <link rel="stylesheet" href="../../../style.css" />
+  <link rel="stylesheet" href="../dsa.css" />
+</head>
+<body>
+  <nav>
+    <a href="../../../index.html">Home</a>
+    <a href="../../data-structures-and-algorithms.html">DSA Hub</a>
+  </nav>
+
+  <h1>Stacks, Queues, and Linked Lists</h1>
+  <p class="subtitle">Restricted-access linear containers and pointer-based sequences.</p>
+
+  <h2>Core Concepts</h2>
+  <ul>
+    <li><strong>Stack (LIFO):</strong> Insertions (<code>push</code>) and deletions (<code>pop</code>) occur strictly at the <code>top</code> in $O(1)$ time.</li>
+    <li><strong>Queue (FIFO):</strong> Insertions (<code>enqueue</code>) occur at the <code>rear</code> and deletions (<code>dequeue</code>) at the <code>front</code> in $O(1)$ time.</li>
+    <li><strong>Sub-topics:</strong> Explore <a href="steques.html">Steques</a> (hybrid stack-queues) and <a href="linked-lists.html">Singly, Doubly, and Circularly Linked Lists</a>.</li>
+  </ul>
+
+  <div class="viz-box">
+    <strong>Interactive Stack & Queue Simulator</strong>
+    <div class="viz-controls">
+      <input type="number" id="valInput" value="42" />
+      <button onclick="pushItem()">Push / Enqueue</button>
+      <button class="secondary" onclick="popStack()">Pop (LIFO)</button>
+      <button class="secondary" onclick="dequeueQueue()">Dequeue (FIFO)</button>
+    </div>
+    <svg id="linearSvg" class="diagram" width="640" height="140"></svg>
+    <div class="status-log" id="linearLog">Buffer: [10, 25, 37]</div>
+  </div>
+
+  <script>
+    let items = [10, 25, 37];
+    function render(msg) {
+      const svg = document.getElementById('linearSvg');
+      svg.innerHTML = '';
+      items.forEach((v, i) => {
+        const x = 60 + i * 70;
+        svg.innerHTML += `
+          <rect x="${x}" y="45" width="58" height="44" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+          <text x="${x + 29}" y="72" text-anchor="middle" font-family="monospace" font-size="15" fill="#1f2328">${v}</text>
+        `;
+      });
+      if (items.length > 0) {
+        svg.innerHTML += `<text x="60" y="30" font-size="12" fill="#cf222e" font-weight="bold">FRONT (Dequeue)</text>`;
+        const lastX = 60 + (items.length - 1) * 70;
+        svg.innerHTML += `<text x="${lastX}" y="112" font-size="12" fill="#1a7f37" font-weight="bold">TOP / REAR</text>`;
+      }
+      document.getElementById('linearLog').textContent = msg + ' | State: [' + items.join(', ') + ']';
+    }
+    function pushItem() {
+      if (items.length >= 8) return render('Buffer full (max 8 for display)');
+      const v = Number(document.getElementById('valInput').value) || 0;
+      items.push(v);
+      render(`Pushed/Enqueued ${v}`);
+    }
+    function popStack() {
+      if (!items.length) return render('Underflow');
+      const v = items.pop();
+      render(`Popped ${v} from TOP`);
+    }
+    function dequeueQueue() {
+      if (!items.length) return render('Underflow');
+      const v = items.shift();
+      render(`Dequeued ${v} from FRONT`);
+    }
+    render('Initialized');
+  </script>
+</body>
+</html>
