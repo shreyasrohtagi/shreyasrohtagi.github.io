@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dijkstra's Algorithm • DSA</title>
+  <link rel="stylesheet" href="../../../style.css" />
+  <link rel="stylesheet" href="../dsa.css" />
+</head>
+<body>
+  <nav>
+    <a href="../../../index.html">Home</a>
+    <a href="../../data-structures-and-algorithms.html">DSA Hub</a>
+    <a href="index.html">← Graph Algorithms</a>
+  </nav>
+
+  <h1>Dijkstra's Shortest Path Algorithm</h1>
+  <p class="subtitle">Greedy edge relaxation for single-source shortest paths ($w(u,v) \ge 0$).</p>
+
+  <p>
+    Dijkstra's algorithm maintains upper-bound distance estimates $d[v]$ initialized to $\infty$ ($d[s] = 0$). At each iteration, it extracts the unsettled vertex $u$ with minimum $d[u]$ and <strong>relaxes</strong> each outgoing edge $(u, v)$: if $d[u] + w(u, v) &lt; d[v]$, update $d[v] \leftarrow d[u] + w(u, v)$.
+  </p>
+
+  <div class="viz-box">
+    <strong>Interactive Dijkstra Step-Through (Source = A)</strong>
+    <div class="viz-controls">
+      <button onclick="resetDijk()">Reset</button>
+      <button onclick="stepDijk()">Relax Next Minimum Vertex →</button>
+    </div>
+    <svg id="dijkSvg" class="diagram" width="560" height="250"></svg>
+    <div class="status-log" id="dijkLog"></div>
+  </div>
+
+  <script>
+    const nodesD = {
+      A: { x: 90, y: 125 }, B: { x: 240, y: 45 }, C: { x: 240, y: 205 },
+      D: { x: 410, y: 45 }, E: { x: 410, y: 205 }
+    };
+    const edgesD = [
+      { u: 'A', v: 'B', w: 4 }, { u: 'A', v: 'C', w: 1 },
+      { u: 'C', v: 'B', w: 2 }, { u: 'B', v: 'D', w: 1 },
+      { u: 'C', v: 'D', w: 5 }, { u: 'C', v: 'E', w: 8 },
+      { u: 'D', v: 'E', w: 3 }
+    ];
+    let dist = {}, settled = new Set(), logMsg = '';
+    function resetDijk() {
+      dist = { A: 0, B: Infinity, C: Infinity, D: Infinity, E: Infinity };
+      settled.clear();
+      logMsg = 'Initialized d[A] = 0, all others = ∞.';
+      drawDijk();
+    }
+    function stepDijk() {
+      let u = null, best = Infinity;
+      Object.keys(nodesD).forEach(k => {
+        if (!settled.has(k) && dist[k] < best) { best = dist[k]; u = k; }
+      });
+      if (!u) { logMsg = 'All reachable vertices settled!'; drawDijk(); return; }
+      settled.add(u);
+      const updates = [];
+      edgesD.filter(e => e.u === u).forEach(e => {
+        if (dist[u] + e.w < dist[e.v]) {
+          dist[e.v] = dist[u] + e.w;
+          updates.push(`d[${e.v}]→${dist[e.v]}`);
+        }
+      });
+      logMsg = `Settled ${u} (d=${dist[u]}). Relaxed: ${updates.length ? updates.join(', ') : 'none'}`;
+      drawDijk();
+    }
+    function drawDijk() {
+      const svg = document.getElementById('dijkSvg');
+      svg.innerHTML = `<defs><marker id="da" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#8c959f"/></marker></defs>`;
+      edgesD.forEach(e => {
+        const p1 = nodesD[e.u], p2 = nodesD[e.v];
+        svg.innerHTML += `
+          <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#8c959f" stroke-width="2" marker-end="url(#da)"/>
+          <text x="${(p1.x+p2.x)/2}" y="${(p1.y+p2.y)/2 - 6}" text-anchor="middle" font-size="12" font-weight="bold" fill="#57606a">${e.w}</text>
+        `;
+      });
+      Object.entries(nodesD).forEach(([k, p]) => {
+        const done = settled.has(k);
+        const dText = dist[k] === Infinity ? '∞' : dist[k];
+        svg.innerHTML += `
+          <circle cx="${p.x}" cy="${p.y}" r="20" fill="${done ? '#dafbe1' : '#ddf4ff'}" stroke="${done ? '#1a7f37' : '#0969da'}" stroke-width="2"/>
+          <text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-weight="bold">${k}</text>
+          <text x="${p.x}" y="${p.y - 26}" text-anchor="middle" font-size="12" font-family="monospace" fill="#cf222e">d=${dText}</text>
+        `;
+      });
+      document.getElementById('dijkLog').textContent = logMsg;
+    }
+    resetDijk();
+  </script>
+</body>
+</html>
