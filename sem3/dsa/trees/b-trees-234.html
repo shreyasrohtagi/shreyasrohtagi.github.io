@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2-3-4 Trees & Red-Black Isometry • DSA</title>
+  <link rel="stylesheet" href="../../../style.css" />
+  <link rel="stylesheet" href="../dsa.css" />
+</head>
+<body>
+  <nav>
+    <a href="../../../index.html">Home</a>
+    <a href="../../data-structures-and-algorithms.html">DSA Hub</a>
+    <a href="bst.html">← Binary Search Trees</a>
+  </nav>
+
+  <h1>2-3-4 Trees (B-Trees of Degree $t = 2$)</h1>
+  <p class="subtitle">Deriving 2-3-4 multi-way nodes directly from Red-Black Trees.</p>
+
+  <p>
+    A <strong>2-3-4 Tree</strong> is a B-Tree of minimum degree $t = 2$: every internal node holds $1, 2,$ or $3$ keys (having $2, 3,$ or $4$ children respectively), and all leaves lie at the exact same depth.
+  </p>
+  <p>
+    <strong>Exact Isometry with Red-Black Trees:</strong> Take any Red-Black Tree and merge every <span style="color:#cf222e;font-weight:bold;">Red</span> child upward into its <strong>Black</strong> parent. Because every root-to-leaf path had equal black-height, every resulting super-node sits at the identical depth and contains 1 Black key plus 0, 1, or 2 Red keys—forming a 2-node, 3-node, or 4-node!
+  </p>
+
+  <div class="viz-box">
+    <strong>Interactive Isometry: Red-Black Tree ↔ 2-3-4 Tree</strong>
+    <div class="viz-controls">
+      <button onclick="renderIso('rb')">View as Red-Black Tree</button>
+      <button onclick="renderIso('234')">Merge Red Links → 2-3-4 Tree</button>
+    </div>
+    <svg id="isoSvg" class="diagram" width="600" height="220"></svg>
+    <div class="status-log" id="isoLog"></div>
+  </div>
+
+  <script>
+    function renderIso(mode) {
+      const svg = document.getElementById('isoSvg');
+      svg.innerHTML = '';
+      if (mode === 'rb') {
+        svg.innerHTML = `
+          <line x1="300" y1="45" x2="200" y2="115" stroke="#cf222e" stroke-width="3" stroke-dasharray="5,3"/>
+          <line x1="300" y1="45" x2="400" y2="115" stroke="#cf222e" stroke-width="3" stroke-dasharray="5,3"/>
+          <line x1="200" y1="115" x2="140" y2="180" stroke="#57606a" stroke-width="2"/>
+          <line x1="200" y1="115" x2="250" y2="180" stroke="#57606a" stroke-width="2"/>
+          <line x1="400" y1="115" x2="350" y2="180" stroke="#57606a" stroke-width="2"/>
+          <line x1="400" y1="115" x2="460" y2="180" stroke="#57606a" stroke-width="2"/>
+
+          <circle cx="300" cy="45" r="20" fill="#24292f"/><text x="300" y="50" text-anchor="middle" fill="#fff" font-weight="bold">20</text>
+          <circle cx="200" cy="115" r="20" fill="#cf222e"/><text x="200" y="120" text-anchor="middle" fill="#fff" font-weight="bold">10</text>
+          <circle cx="400" cy="115" r="20" fill="#cf222e"/><text x="400" y="120" text-anchor="middle" fill="#fff" font-weight="bold">30</text>
+
+          <circle cx="140" cy="180" r="18" fill="#24292f"/><text x="140" y="185" text-anchor="middle" fill="#fff" font-size="12">5</text>
+          <circle cx="250" cy="180" r="18" fill="#24292f"/><text x="250" y="185" text-anchor="middle" fill="#fff" font-size="12">15</text>
+          <circle cx="350" cy="180" r="18" fill="#24292f"/><text x="350" y="185" text-anchor="middle" fill="#fff" font-size="12">25</text>
+          <circle cx="460" cy="180" r="18" fill="#24292f"/><text x="460" y="185" text-anchor="middle" fill="#fff" font-size="12">35</text>
+        `;
+        document.getElementById('isoLog').textContent = 'Red-Black View: Dashed red edges bind 10 and 30 to black root 20.';
+      } else {
+        svg.innerHTML = `
+          <line x1="255" y1="70" x2="120" y2="165" stroke="#57606a" stroke-width="2"/>
+          <line x1="285" y1="70" x2="240" y2="165" stroke="#57606a" stroke-width="2"/>
+          <line x1="315" y1="70" x2="360" y2="165" stroke="#57606a" stroke-width="2"/>
+          <line x1="345" y1="70" x2="480" y2="165" stroke="#57606a" stroke-width="2"/>
+
+          <rect x="235" y="32" width="130" height="38" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+          <text x="300" y="56" text-anchor="middle" font-weight="bold" font-size="15">10  |  20  |  30</text>
+          <text x="300" y="22" text-anchor="middle" font-size="11" fill="#0969da">4-Node (3 keys, 4 children)</text>
+
+          <rect x="95" y="150" width="50" height="34" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="2"/><text x="120" y="172" text-anchor="middle">5</text>
+          <rect x="215" y="150" width="50" height="34" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="2"/><text x="240" y="172" text-anchor="middle">15</text>
+          <rect x="335" y="150" width="50" height="34" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="2"/><text x="360" y="172" text-anchor="middle">25</text>
+          <rect x="455" y="150" width="50" height="34" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="2"/><text x="480" y="172" text-anchor="middle">35</text>
+        `;
+        document.getElementById('isoLog').textContent = '2-3-4 Tree View: All leaves sit at uniform depth 1; 4-node splits correspond to RB color flips.';
+      }
+    }
+    renderIso('rb');
+  </script>
+</body>
+</html>
