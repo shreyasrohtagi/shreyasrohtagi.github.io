@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linked Lists • DSA</title>
+  <link rel="stylesheet" href="../../../style.css" />
+  <link rel="stylesheet" href="../dsa.css" />
+</head>
+<body>
+  <nav>
+    <a href="../../../index.html">Home</a>
+    <a href="../../data-structures-and-algorithms.html">DSA Hub</a>
+    <a href="index.html">← Stacks & Queues</a>
+  </nav>
+
+  <h1>Singly, Doubly, and Circularly Linked Lists</h1>
+  <p class="subtitle">Dynamic node allocation via explicit memory references.</p>
+
+  <table class="complexity">
+    <thead>
+      <tr><th>Variant</th><th>Pointer Overhead</th><th>Prepend / Append (with tail)</th><th>Delete Given Node Ptr</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Singly Linked</strong></td><td>1 pointer (<code>next</code>)</td><td>$O(1)$ / $O(1)$</td><td>$O(n)$ (needs predecessor)</td></tr>
+      <tr><td><strong>Doubly Linked</strong></td><td>2 pointers (<code>prev</code>, <code>next</code>)</td><td>$O(1)$ / $O(1)$</td><td>$O(1)$</td></tr>
+      <tr><td><strong>Circularly Linked</strong></td><td>1 or 2 pointers (tail wraps to head)</td><td>$O(1)$ / $O(1)$</td><td>$O(n)$ or $O(1)$</td></tr>
+    </tbody>
+  </table>
+
+  <div class="viz-box">
+    <strong>Pointer Topology Switcher</strong>
+    <div class="viz-controls">
+      <button onclick="setMode('singly')">Singly Linked</button>
+      <button onclick="setMode('doubly')">Doubly Linked</button>
+      <button onclick="setMode('circular')">Circularly Linked</button>
+    </div>
+    <svg id="llSvg" class="diagram" width="640" height="170"></svg>
+    <div class="status-log" id="llLog"></div>
+  </div>
+
+  <script>
+    const nodes = ['A', 'B', 'C', 'D'];
+    function setMode(mode) {
+      const svg = document.getElementById('llSvg');
+      svg.innerHTML = `
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0969da"/>
+          </marker>
+        </defs>`;
+      nodes.forEach((label, i) => {
+        const x = 80 + i * 130;
+        svg.innerHTML += `
+          <rect x="${x}" y="55" width="70" height="42" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="2"/>
+          <text x="${x + 35}" y="81" text-anchor="middle" font-weight="bold">${label}</text>
+        `;
+        if (i < nodes.length - 1) {
+          const yFwd = mode === 'doubly' ? 68 : 76;
+          svg.innerHTML += `<line x1="${x + 70}" y1="${yFwd}" x2="${x + 128}" y2="${yFwd}" stroke="#0969da" stroke-width="2" marker-end="url(#arr)"/>`;
+          if (mode === 'doubly') {
+            svg.innerHTML += `<line x1="${x + 130}" y1="86" x2="${x + 72}" y2="86" stroke="#cf222e" stroke-width="2" marker-end="url(#arr)"/>`;
+          }
+        }
+      });
+
+      const lastX = 80 + (nodes.length - 1) * 130;
+      if (mode === 'circular') {
+        svg.innerHTML += `<path d="M ${lastX + 35} 97 L ${lastX + 35} 135 L 115 135 L 115 99" fill="none" stroke="#1a7f37" stroke-width="2" marker-end="url(#arr)"/>`;
+        svg.innerHTML += `<text x="320" y="152" text-anchor="middle" font-size="12" fill="#1a7f37">tail.next points directly back to head (no NULL terminator)</text>`;
+        document.getElementById('llLog').textContent = 'Circular List: Continuous ring; ideal for round-robin scheduling.';
+      } else {
+        svg.innerHTML += `<text x="${lastX + 95}" y="81" font-family="monospace" font-size="13" fill="#57606a">NULL</text>`;
+        svg.innerHTML += `<line x1="${lastX + 70}" y1="76" x2="${lastX + 90}" y2="76" stroke="#0969da" stroke-width="2"/>`;
+        document.getElementById('llLog').textContent = mode === 'doubly'
+          ? 'Doubly Linked: Bidirectional traversal (blue = next, red = prev).'
+          : 'Singly Linked: Forward-only traversal ending at NULL.';
+      }
+    }
+    setMode('singly');
+  </script>
+</body>
+</html>
