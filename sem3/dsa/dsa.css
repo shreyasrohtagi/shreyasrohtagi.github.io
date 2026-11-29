@@ -1,0 +1,100 @@
+/* sem3/dsa/dsa.css */
+.breadcrumb {
+  font-size: 0.9rem;
+  color: #59636e;
+  margin-bottom: 1rem;
+}
+
+.branch-card {
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  background: #ffffff;
+}
+
+.branch-card h3 {
+  margin-top: 0;
+  margin-bottom: 0.4rem;
+}
+
+.sub-links {
+  margin-top: 0.5rem;
+  padding-left: 1.2rem;
+}
+
+.viz-box {
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  background: #f6f8fa;
+  padding: 1rem;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.viz-controls input {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #d0d7de;
+  border-radius: 4px;
+  width: 90px;
+}
+
+.viz-controls button {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #0969da;
+  background: #0969da;
+  color: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.viz-controls button.secondary {
+  background: #fff;
+  color: #1f2328;
+  border-color: #d0d7de;
+}
+
+.viz-controls button:hover {
+  opacity: 0.9;
+}
+
+svg.diagram, canvas.diagram {
+  background: #ffffff;
+  border: 1px solid #e1e4e8;
+  border-radius: 6px;
+  max-width: 100%;
+  height: auto;
+}
+
+.status-log {
+  margin-top: 0.6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  color: #24292f;
+}
+
+table.complexity {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+table.complexity th, table.complexity td {
+  border: 1px solid #d0d7de;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+table.complexity th {
+  background: #f6f8fa;
+}
