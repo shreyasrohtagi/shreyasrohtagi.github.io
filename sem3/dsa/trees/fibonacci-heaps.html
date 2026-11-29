@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fibonacci Heaps • DSA</title>
+  <link rel="stylesheet" href="../../../style.css" />
+  <link rel="stylesheet" href="../dsa.css" />
+</head>
+<body>
+  <nav>
+    <a href="../../../index.html">Home</a>
+    <a href="../../data-structures-and-algorithms.html">DSA Hub</a>
+    <a href="heaps.html">← Min & Max Heaps</a>
+  </nav>
+
+  <h1>Fibonacci Heaps</h1>
+  <p class="subtitle">Lazy consolidation and cascading cuts for $O(1)$ amortized <code>decrease-key</code>.</p>
+
+  <p>
+    A <strong>Fibonacci Heap</strong> relaxes Binomial Heap structure by delaying tree linking until <code>extract-min</code>. Roots are stored in a circular doubly linked list with a pointer to <code>min</code>. When <code>decrease-key</code> violates heap order, the node is cut into the root list; if its parent had already lost a child (<code>mark == true</code>), a <strong>cascading cut</strong> propagates upward, bounding subtree size exponentially by Fibonacci numbers $F_{k+2}$.
+  </p>
+
+  <table class="complexity">
+    <thead>
+      <tr><th>Operation</th><th>Binary Heap</th><th>Binomial Heap</th><th>Fibonacci Heap (Amortized)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>find-min</code></td><td>$O(1)$</td><td>$O(1)$</td><td>$O(1)$</td></tr>
+      <tr><td><code>insert</code> / <code>merge</code></td><td>$O(\log n)$ / $O(n)$</td><td>$O(\log n)$</td><td><strong>$O(1)$</strong></td></tr>
+      <tr><td><code>decrease-key</code></td><td>$O(\log n)$</td><td>$O(\log n)$</td><td><strong>$O(1)$</strong></td></tr>
+      <tr><td><code>extract-min</code></td><td>$O(\log n)$</td><td>$O(\log n)$</td><td>$O(\log n)$</td></tr>
+    </tbody>
+  </table>
+
+  <div class="viz-box">
+    <strong>Fibonacci Heap Root List & Marked Node Structure</strong>
+    <svg width="600" height="190" class="diagram">
+      <!-- Circular root list -->
+      <line x1="120" y1="55" x2="260" y2="55" stroke="#0969da" stroke-width="2"/>
+      <line x1="260" y1="55" x2="430" y2="55" stroke="#0969da" stroke-width="2"/>
+      <path d="M 430 40 Q 275 10 120 40" fill="none" stroke="#0969da" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+      <!-- Min pointer -->
+      <text x="120" y="20" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a7f37">min ptr</text>
+
+      <!-- Tree under 18 -->
+      <line x1="260" y1="55" x2="220" y2="115" stroke="#57606a" stroke-width="2"/>
+      <line x1="260" y1="55" x2="300" y2="115" stroke="#57606a" stroke-width="2"/>
+      <line x1="220" y1="115" x2="220" y2="165" stroke="#57606a" stroke-width="2"/>
+
+      <circle cx="120" cy="55" r="18" fill="#dafbe1" stroke="#1a7f37" stroke-width="2.5"/><text x="120" y="60" text-anchor="middle" font-weight="bold">3</text>
+      <circle cx="260" cy="55" r="18" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/><text x="260" y="60" text-anchor="middle" font-weight="bold">18</text>
+      <circle cx="430" cy="55" r="18" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/><text x="430" y="60" text-anchor="middle" font-weight="bold">7</text>
+
+      <!-- Marked child 24 -->
+      <circle cx="220" cy="115" r="17" fill="#ffebe9" stroke="#cf222e" stroke-width="2"/><text x="220" y="120" text-anchor="middle" font-weight="bold">24</text>
+      <text x="155" y="120" font-size="11" fill="#cf222e">marked=true</text>
+
+      <circle cx="300" cy="115" r="17" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/><text x="300" y="120" text-anchor="middle">39</text>
+      <circle cx="220" cy="165" r="16" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/><text x="220" y="170" text-anchor="middle">26</text>
+    </svg>
+  </div>
+</body>
+</html>
