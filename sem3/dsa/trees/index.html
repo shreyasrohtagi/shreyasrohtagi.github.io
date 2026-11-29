@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Trees • DSA</title>
+  <link rel="stylesheet" href="../../../style.css" />
+  <link rel="stylesheet" href="../dsa.css" />
+</head>
+<body>
+  <nav>
+    <a href="../../../index.html">Home</a>
+    <a href="../../data-structures-and-algorithms.html">DSA Hub</a>
+  </nav>
+
+  <h1>Binary Trees</h1>
+  <p class="subtitle">Recursive hierarchical structures where each node has at most two children.</p>
+
+  <ul>
+    <li><strong>Full Binary Tree:</strong> Every node has 0 or 2 children.</li>
+    <li><strong>Complete Binary Tree:</strong> All levels completely filled except possibly the last, which is filled left-to-right (foundation of <a href="heaps.html">Binary Heaps</a>).</li>
+    <li><strong>Search Trees:</strong> Ordered trees supporting $O(\log n)$ lookup — explore <a href="bst.html">Binary Search Trees</a>.</li>
+  </ul>
+
+  <div class="viz-box">
+    <strong>Interactive Tree Traversal Visualizer</strong>
+    <div class="viz-controls">
+      <button onclick="traverse('preorder')">Pre-order (Root-L-R)</button>
+      <button onclick="traverse('inorder')">In-order (L-Root-R)</button>
+      <button onclick="traverse('postorder')">Post-order (L-R-Root)</button>
+    </div>
+    <svg id="btSvg" class="diagram" width="540" height="220"></svg>
+    <div class="status-log" id="btLog">Click a traversal order to animate node visits.</div>
+  </div>
+
+  <script>
+    const treeNodes = [
+      { id: 1, val: 'A', x: 270, y: 35, l: 2, r: 3 },
+      { id: 2, val: 'B', x: 160, y: 105, l: 4, r: 5 },
+      { id: 3, val: 'C', x: 380, y: 105, l: null, r: 6 },
+      { id: 4, val: 'D', x: 100, y: 175, l: null, r: null },
+      { id: 5, val: 'E', x: 220, y: 175, l: null, r: null },
+      { id: 6, val: 'F', x: 440, y: 175, l: null, r: null }
+    ];
+    function drawTree(activeId = null) {
+      const svg = document.getElementById('btSvg');
+      svg.innerHTML = '';
+      treeNodes.forEach(n => {
+        [n.l, n.r].forEach(cid => {
+          if (cid) {
+            const c = treeNodes.find(x => x.id === cid);
+            svg.innerHTML += `<line x1="${n.x}" y1="${n.y}" x2="${c.x}" y2="${c.y}" stroke="#8c959f" stroke-width="2"/>`;
+          }
+        });
+      });
+      treeNodes.forEach(n => {
+        const active = n.id === activeId;
+        svg.innerHTML += `
+          <circle cx="${n.x}" cy="${n.y}" r="20" fill="${active ? '#0969da' : '#ffffff'}" stroke="#0969da" stroke-width="2"/>
+          <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-weight="bold" fill="${active ? '#ffffff' : '#1f2328'}">${n.val}</text>
+        `;
+      });
+    }
+    function traverse(type) {
+      const orders = {
+        preorder: [1, 2, 4, 5, 3, 6],
+        inorder: [4, 2, 5, 1, 3, 6],
+        postorder: [4, 5, 2, 6, 3, 1]
+      };
+      const seq = orders[type];
+      let step = 0;
+      const visited = [];
+      const timer = setInterval(() => {
+        if (step >= seq.length) {
+          clearInterval(timer);
+          drawTree(null);
+          return;
+        }
+        const node = treeNodes.find(n => n.id === seq[step]);
+        visited.push(node.val);
+        drawTree(node.id);
+        document.getElementById('btLog').textContent = `${type.toUpperCase()}: ${visited.join(' → ')}`;
+        step++;
+      }, 500);
+    }
+    drawTree();
+  </script>
+</body>
+</html>
