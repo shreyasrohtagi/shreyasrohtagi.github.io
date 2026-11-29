@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Search Trees • DSA</title>
+  <link rel="stylesheet" href="../../../style.css" />
+  <link rel="stylesheet" href="../dsa.css" />
+</head>
+<body>
+  <nav>
+    <a href="../../../index.html">Home</a>
+    <a href="../../data-structures-and-algorithms.html">DSA Hub</a>
+    <a href="index.html">← Binary Trees</a>
+  </nav>
+
+  <h1>Binary Search Trees (BST)</h1>
+  <p class="subtitle">Symmetric order invariant: $\text{keys}(\text{left}) &lt; \text{key}(x) &lt; \text{keys}(\text{right})$.</p>
+
+  <p>
+    An in-order traversal of a BST yields keys in non-decreasing sorted order. While average-case height on random insertions is $\Theta(\log n)$, sorted insertion degenerates a naive BST into a linked list of height $O(n)$ — motivating self-balancing variants:
+  </p>
+  <ul>
+    <li><a href="avl.html">i.) AVL Trees</a> — Strict height-balance invariant ($|h_L - h_R| \le 1$).</li>
+    <li><a href="red-black.html">ii.) Red-Black Trees</a> — Relaxed black-height balance for faster updates.</li>
+    <li><a href="b-trees-234.html">iii.) 2-3-4 Trees (B-Trees of Degree 2)</a> — Multi-way isometric formulation of Red-Black Trees.</li>
+    <li><a href="splay.html">iv.) Splay Trees</a> — Self-adjusting amortized $O(\log n)$ access without balance bits.</li>
+  </ul>
+
+  <div class="viz-box">
+    <strong>Interactive BST Insertion</strong>
+    <div class="viz-controls">
+      <input type="number" id="bstInput" value="35" />
+      <button onclick="insertBst()">Insert Key</button>
+      <button class="secondary" onclick="resetBst()">Reset</button>
+    </div>
+    <svg id="bstSvg" class="diagram" width="620" height="260"></svg>
+    <div class="status-log" id="bstLog"></div>
+  </div>
+
+  <script>
+    class Node { constructor(v) { this.v = v; this.l = null; this.r = null; } }
+    let root = null;
+    function add(node, v) {
+      if (!node) return new Node(v);
+      if (v < node.v) node.l = add(node.l, v);
+      else if (v > node.v) node.r = add(node.r, v);
+      return node;
+    }
+    function renderBst() {
+      const svg = document.getElementById('bstSvg');
+      svg.innerHTML = '';
+      function draw(n, x, y, dx) {
+        if (!n) return;
+        if (n.l) {
+          svg.innerHTML += `<line x1="${x}" y1="${y}" x2="${x - dx}" y2="${y + 55}" stroke="#8c959f" stroke-width="2"/>`;
+          draw(n.l, x - dx, y + 55, dx * 0.55);
+        }
+        if (n.r) {
+          svg.innerHTML += `<line x1="${x}" y1="${y}" x2="${x + dx}" y2="${y + 55}" stroke="#8c959f" stroke-width="2"/>`;
+          draw(n.r, x + dx, y + 55, dx * 0.55);
+        }
+        svg.innerHTML += `
+          <circle cx="${x}" cy="${y}" r="18" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+          <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="bold">${n.v}</text>
+        `;
+      }
+      draw(root, 310, 32, 135);
+    }
+    function insertBst() {
+      const v = Number(document.getElementById('bstInput').value);
+      if (!isNaN(v)) {
+        root = add(root, v);
+        renderBst();
+        document.getElementById('bstLog').textContent = `Inserted ${v}`;
+      }
+    }
+    function resetBst() {
+      root = null;
+      [50, 25, 75, 15, 30, 60].forEach(v => root = add(root, v));
+      renderBst();
+      document.getElementById('bstLog').textContent = 'Default BST loaded: [50, 25, 75, 15, 30, 60]';
+    }
+    resetBst();
+  </script>
+</body>
+</html>
