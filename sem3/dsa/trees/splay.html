@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Splay Trees • DSA</title>
+  <link rel="stylesheet" href="../../../style.css" />
+  <link rel="stylesheet" href="../dsa.css" />
+</head>
+<body>
+  <nav>
+    <a href="../../../index.html">Home</a>
+    <a href="../../data-structures-and-algorithms.html">DSA Hub</a>
+    <a href="bst.html">← Binary Search Trees</a>
+  </nav>
+
+  <h1>Splay Trees (Self-Adjusting BSTs)</h1>
+  <p class="subtitle">Sleator and Tarjan's cache-friendly tree with zero balance metadata.</p>
+
+  <p>
+    A <strong>Splay Tree</strong> stores no height or color bits. Instead, every operation (<code>find</code>, <code>insert</code>, <code>delete</code>) performs a <strong>splay</strong>: a sequence of <em>Zig</em>, <em>Zig-Zig</em>, and <em>Zig-Zag</em> rotations that moves the accessed node all the way to the root while roughly halving the depth of every node along the access path. Though a single operation can take $O(n)$, any sequence of $m$ operations runs in $O(m \log n)$ amortized time.
+  </p>
+
+  <div class="viz-box">
+    <strong>Interactive Splay Operation (Click any node to splay it to the root)</strong>
+    <svg id="splaySvg" class="diagram" width="600" height="260"></svg>
+    <div class="status-log" id="splayLog">Click a node circle to splay it to the root.</div>
+  </div>
+
+  <script>
+    class SNode { constructor(v) { this.v = v; this.l = null; this.r = null; } }
+    let sRoot = null;
+    function rotR(y) { const x = y.l; y.l = x.r; x.r = y; return x; }
+    function rotL(x) { const y = x.r; x.r = y.l; y.l = x; return y; }
+    function splay(root, key) {
+      if (!root || root.v === key) return root;
+      if (key < root.v) {
+        if (!root.l) return root;
+        if (key < root.l.v) { root.l.l = splay(root.l.l, key); root = rotR(root); }
+        else if (key > root.l.v) { root.l.r = splay(root.l.r, key); if (root.l.r) root.l = rotL(root.l); }
+        return root.l ? rotR(root) : root;
+      } else {
+        if (!root.r) return root;
+        if (key > root.r.v) { root.r.r = splay(root.r.r, key); root = rotL(root); }
+        else if (key < root.r.v) { root.r.l = splay(root.r.l, key); if (root.r.l) root.r = rotR(root.r); }
+        return root.r ? rotL(root) : root;
+      }
+    }
+    function insertS(r, v) {
+      if (!r) return new SNode(v);
+      r = splay(r, v);
+      if (r.v === v) return r;
+      const n = new SNode(v);
+      if (v < r.v) { n.r = r; n.l = r.l; r.l = null; }
+      else { n.l = r; n.r = r.r; r.r = null; }
+      return n;
+    }
+    function triggerSplay(v) {
+      sRoot = splay(sRoot, v);
+      drawSplay();
+      document.getElementById('splayLog').textContent = `Splayed ${v} to root via Zig/Zig-Zig/Zig-Zag rotations!`;
+    }
+    function drawSplay() {
+      const svg = document.getElementById('splaySvg');
+      svg.innerHTML = '';
+      function walk(n, x, y, dx) {
+        if (!n) return;
+        if (n.l) {
+          svg.innerHTML += `<line x1="${x}" y1="${y}" x2="${x - dx}" y2="${y + 45}" stroke="#8c959f" stroke-width="2"/>`;
+          walk(n.l, x - dx, y + 45, dx * 0.56);
+        }
+        if (n.r) {
+          svg.innerHTML += `<line x1="${x}" y1="${y}" x2="${x + dx}" y2="${y + 45}" stroke="#8c959f" stroke-width="2"/>`;
+          walk(n.r, x + dx, y + 45, dx * 0.56);
+        }
+        svg.innerHTML += `
+          <g style="cursor:pointer" onclick="triggerSplay(${n.v})">
+            <circle cx="${x}" cy="${y}" r="17" fill="${n === sRoot ? '#8250df' : '#f5f0ff'}" stroke="#8250df" stroke-width="2"/>
+            <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="12" font-weight="bold" fill="${n === sRoot ? '#fff' : '#1f2328'}">${n.v}</text>
+          </g>`;
+      }
+      walk(sRoot, 300, 30, 130);
+    }
+    [10, 20, 30, 40, 50, 60, 70].forEach(v => sRoot = insertS(sRoot, v));
+    drawSplay();
+  </script>
+</body>
+</html>
