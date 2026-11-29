@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steques • DSA</title>
+  <link rel="stylesheet" href="../../../style.css" />
+  <link rel="stylesheet" href="../dsa.css" />
+</head>
+<body>
+  <nav>
+    <a href="../../../index.html">Home</a>
+    <a href="../../data-structures-and-algorithms.html">DSA Hub</a>
+    <a href="index.html">← Stacks & Queues</a>
+  </nav>
+
+  <h1>Steques (Stack-Ended Queues)</h1>
+  <p class="subtitle">A restricted-input deque supporting <code>push</code>, <code>pop</code>, and <code>enqueue</code> in $O(1)$ time.</p>
+
+  <p>
+    Unlike a full double-ended queue (deque) which allows insertion and deletion at both ends, a <strong>Steque</strong> restricts deletion to one end (the <code>head</code>) while permitting insertion at <em>both</em> the <code>head</code> (<code>push</code>) and the <code>tail</code> (<code>enqueue</code>). A singly linked list with a maintained <code>tail</code> pointer implements all three operations in worst-case $O(1)$ time.
+  </p>
+
+  <div class="viz-box">
+    <strong>Interactive Steque Visualizer</strong>
+    <div class="viz-controls">
+      <input type="number" id="stequeVal" value="99" />
+      <button onclick="stequePush()">Push (Head)</button>
+      <button onclick="stequeEnqueue()">Enqueue (Tail)</button>
+      <button class="secondary" onclick="stequePop()">Pop (Head)</button>
+    </div>
+    <svg id="stequeSvg" class="diagram" width="640" height="140"></svg>
+    <div class="status-log" id="stequeLog"></div>
+  </div>
+
+  <script>
+    let sq = [14, 28, 52];
+    function drawSteque(action) {
+      const svg = document.getElementById('stequeSvg');
+      svg.innerHTML = '';
+      sq.forEach((v, i) => {
+        const x = 60 + i * 75;
+        svg.innerHTML += `
+          <rect x="${x}" y="48" width="54" height="40" rx="5" fill="#fff8c5" stroke="#9a6700" stroke-width="2"/>
+          <text x="${x + 27}" y="73" text-anchor="middle" font-family="monospace" font-size="14">${v}</text>
+        `;
+        if (i < sq.length - 1) {
+          svg.innerHTML += `<line x1="${x + 54}" y1="68" x2="${x + 75}" y2="68" stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"/>`;
+        }
+      });
+      if (sq.length) {
+        svg.innerHTML += `<text x="60" y="32" font-size="12" fill="#0969da" font-weight="bold">HEAD (Push & Pop)</text>`;
+        const tailX = 60 + (sq.length - 1) * 75;
+        svg.innerHTML += `<text x="${tailX}" y="112" font-size="12" fill="#1a7f37" font-weight="bold">TAIL (Enqueue only)</text>`;
+      }
+      document.getElementById('stequeLog').textContent = `${action} | Steque: [${sq.join(' -> ')}]`;
+    }
+    function stequePush() {
+      if (sq.length >= 7) return drawSteque('Max display size reached');
+      const v = Number(document.getElementById('stequeVal').value) || 0;
+      sq.unshift(v);
+      drawSteque(`Pushed ${v} at HEAD`);
+    }
+    function stequeEnqueue() {
+      if (sq.length >= 7) return drawSteque('Max display size reached');
+      const v = Number(document.getElementById('stequeVal').value) || 0;
+      sq.push(v);
+      drawSteque(`Enqueued ${v} at TAIL`);
+    }
+    function stequePop() {
+      if (!sq.length) return drawSteque('Steque is empty');
+      const v = sq.shift();
+      drawSteque(`Popped ${v} from HEAD`);
+    }
+    drawSteque('Ready');
+  </script>
+</body>
+</html>
